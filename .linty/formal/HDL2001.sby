@@ -1,0 +1,41 @@
+# Linty check ID: HDL2001
+# Linty check name: Memory accesses should be within the defined range
+
+[files]
+.linty/yosys/read.ys
+.linty/yosys/hierarchy.ys
+src
+
+[tasks]
+bmc
+prove
+
+[options]
+bmc: mode bmc
+prove: mode prove
+depth 20
+append 1
+
+expect pass,fail
+vcd_sim on
+cycle_width 2
+
+timeout 120
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: abc pdr
+
+[script]
+verific -work work -rewrite clear-formal
+
+verific -work work -rewrite bound-check
+
+script read.ys
+script hierarchy.ys
+
+flatten
+deminout
+cutpoint -blackbox
+prep
+clk2fflogic

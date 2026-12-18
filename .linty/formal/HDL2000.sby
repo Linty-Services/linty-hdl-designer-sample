@@ -1,0 +1,46 @@
+# Linty check ID: HDL2000
+# Linty check name: Addition should not overflow/underflow
+
+[files]
+.linty/yosys/read.ys
+.linty/yosys/hierarchy.ys
+src
+
+[tasks]
+bmc
+prove
+
+[options]
+bmc: mode bmc
+prove: mode prove
+depth 20
+append 1
+
+expect pass,fail
+vcd_sim on
+cycle_width 2
+
+timeout 120
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: abc pdr
+
+[script]
+verific -work work -rewrite clear-formal
+
+plugin -i assertadd
+script read.ys
+script hierarchy.ys
+assertadd -range-only
+
+flatten
+deminout
+cutpoint -blackbox
+prep
+scc -select; simplemap; select -clear
+opt -noff -keepdc -fast
+
+clk2fflogic
+assertadd
+dft_tag -tag-public
